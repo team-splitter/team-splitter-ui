@@ -55,30 +55,28 @@ export const handleGameSchedule = async () => {
     }
 }
 
-const formatDate = (theDate) => {
-    const day = theDate.getUTCDate();
-    const twoDigitDay = day < 10 ? "0" + day : day; 
-    const month = theDate.getUTCMonth()+1;
-    const twoDigitMonth = month < 10? "0" + month: month;
-    const year = theDate.getUTCFullYear().toString();
-    const hours = theDate.getUTCHours() % 12;
-    const twoDigitHours = hours < 10 ? "0" + hours : hours;
-    const mins = theDate.getUTCMinutes() < 10 ? "0" + theDate.getUTCMinutes() : theDate.getUTCMinutes();
+const parkNames = {
+    "Patch Reef": "Patch Reef Park",
+};
 
-    const am = theDate.getUTCHours() / 12 < 1;
-    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-    const dayName = days[ theDate.getDay() ];
-    const formattedDate = `${dayName} (${twoDigitMonth}-${twoDigitDay}-${year}) at ${twoDigitHours}:${mins} ${am ? 'AM' : 'PM'}`;
-    
-    return formattedDate;
+// e.g. "🕕 Mon, Dec 14, 8:00pm 🕕\n📍Patch Reef Park📍\n⚽️ South West Field ⚽️"
+export const createPollTitle = (schedule) => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+    }).formatToParts(new Date(schedule.date)).map(({ type, value }) => [type, value]));
+    const time = `${parts.hour}:${parts.minute}${parts.dayPeriod.toLowerCase()}`;
+    const lines = [
+        `🕕 ${parts.weekday}, ${parts.month} ${parts.day}, ${time} 🕕`,
+        `📍${parkNames[schedule.location] ?? schedule.location}📍`,
+    ];
+    if (schedule.field) {
+        lines.push(`⚽️ ${schedule.field} Field ⚽️`);
+    }
+    return lines.join("\n");
 }
-  
-const createPollTitle = (schedule) => {
-    const nyDate = new Date(new Date(schedule.date).toLocaleString("en-US", {timeZone: "America/New_York"}));
-    let message = `Game is on ${formatDate(nyDate)} at ${schedule.location}`;
-
-    return message;
-}
-  
-  
-  

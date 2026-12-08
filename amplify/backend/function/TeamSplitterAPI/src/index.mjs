@@ -285,7 +285,8 @@ export const handler = async (event, context) => {
               id: context.awsRequestId,
               date: requestJSON.date,
               status: 'CREATED',
-              location: requestJSON.location
+              location: requestJSON.location,
+              ...(requestJSON.field ? { field: requestJSON.field } : {})
             };
             
         await saveGameSchedule(createGameScheduleBody);

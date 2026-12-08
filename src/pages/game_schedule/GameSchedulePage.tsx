@@ -61,6 +61,12 @@ export const GameSchedulePage = () => {
             sortable: false,
         },
         {
+            field: 'field',
+            headerName: 'Field',
+            width: 140,
+            sortable: false,
+        },
+        {
             field: 'status',
             headerName: 'Status',
             width: 140,

@@ -19,13 +19,19 @@ const locationOptions = [
     "Hillsboro El Rio",
 ]
 
+const fieldOptions = [
+    "South West",
+    "North East",
+]
+
 export const AddEditGameSchedule = ({ mode, onCancel, onCreate }: Props) => {
     const { control, handleSubmit } = useForm();
 
     const onFormSumbit = async (data: any) => {
         const postData = {
             "date": data.date.valueOf(),
-            "location": data.location
+            "location": data.location,
+            "field": data.field || undefined
         }
         const newSchedule = await createSchedule(postData as GameSchedule)
         onCreate(newSchedule);
@@ -49,6 +55,22 @@ export const AddEditGameSchedule = ({ mode, onCancel, onCreate }: Props) => {
                                 {locationOptions.map((locationOption) => (
                                     <MenuItem key={locationOption} value={locationOption}>{locationOption}</MenuItem>
                                 ))}
+                            </Select>
+                        </FormControl>
+                    )}
+                />
+                <Controller
+                    defaultValue="South West"
+                    control={control}
+                    name='field'
+                    render={({ field: { onChange, value } }) => (
+                        <FormControl fullWidth size="small">
+                            <InputLabel id="field-label">Field</InputLabel>
+                            <Select labelId="field-label" label="Field" value={value} onChange={onChange}>
+                                {fieldOptions.map((fieldOption) => (
+                                    <MenuItem key={fieldOption} value={fieldOption}>{fieldOption}</MenuItem>
+                                ))}
+                                <MenuItem value=""><em>Not shown in the poll</em></MenuItem>
                             </Select>
                         </FormControl>
                     )}

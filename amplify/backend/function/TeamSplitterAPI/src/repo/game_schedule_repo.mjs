@@ -86,6 +86,35 @@ export const updateGameScheduleStatusAndPollId = async (id, pollId, status) => {
     );
 }
 
+// Sets scoreAskedAt only if it isn't set yet, so two runs can't both ask. Throws ConditionalCheckFailedException otherwise.
+export const claimGameScheduleScoreQuestion = async (id, scoreAskedAt) => {
+  console.log(`[${tableName}] claimGameScheduleScoreQuestion id=${id}, scoreAskedAt=${scoreAskedAt}`);
+  return await dynamo.send(
+      new UpdateCommand({
+            TableName: tableName,
+            Key: {
+              id: id,
+            },
+            UpdateExpression: 'SET scoreAskedAt = :scoreAskedAt',
+            ConditionExpression: 'attribute_not_exists(scoreAskedAt)',
+            ExpressionAttributeValues: { ":scoreAskedAt": scoreAskedAt }
+          })
+    );
+}
+
+export const clearGameScheduleScoreAskedAt = async (id) => {
+  console.log(`[${tableName}] clearGameScheduleScoreAskedAt id=${id}`);
+  return await dynamo.send(
+      new UpdateCommand({
+            TableName: tableName,
+            Key: {
+              id: id,
+            },
+            UpdateExpression: 'REMOVE scoreAskedAt'
+          })
+    );
+}
+
 export const getSchedulesWithPoll = async () => {
   console.log(`[${tableName}] getSchedulesWithPoll`);
   const items = [];
